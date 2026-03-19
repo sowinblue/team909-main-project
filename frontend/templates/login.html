@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daejeon Arctic Project - Login</title>
     <link rel="stylesheet" href="/static/css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="login-body">
@@ -83,15 +84,42 @@
                 <button class="social-btn btn-k">K</button>
                 <button class="social-btn btn-g">G</button>
             </div>
-            <a href="#" class="signup-link">회원가입 (Sign Up)</a>
+            <a href="/signup" class="signup-link">회원가입 (Sign Up)</a>
         </div>
     </div>
 
     <script>
-        document.getElementById('loginForm').addEventListener('submit', function(e) {
+        // Flask에서 전달받은 환경변수
+        const SUPABASE_URL = "{{ supabase_url }}";
+        const SUPABASE_ANON_KEY = "{{ supabase_key }}";
+        
+        // Supabase 클라이언트 생성
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        console.log("✅ Supabase 연결 완료!");
+
+        // 로그인 폼 이벤트
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
             e.preventDefault();
-            // Basic login redirect logic
-            window.location.href = '/map';
+            
+            const email = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            console.log('로그인 시도:', email);
+            
+            // Supabase 로그인
+            const { data, error } = await supabaseClient.auth.signInWithPassword({
+                email: email,
+                password: password
+            });
+            
+            if (error) {
+                alert('❌ 로그인 실패: ' + error.message);
+                console.error('에러:', error);
+            } else {
+                alert('✅ 로그인 성공!');
+                console.log('성공:', data);
+                window.location.href = '/map';
+            }
         });
     </script>
 </body>
